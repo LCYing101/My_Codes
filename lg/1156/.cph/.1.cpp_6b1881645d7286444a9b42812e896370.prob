@@ -1,0 +1,1 @@
+{"name":"Local: 1","url":"c:\\Users\\LCYing\\code\\lg\\1156\\1.cpp","tests":[{"id":1769590332365,"input":"20 4\n5 4 9\n9 3 2\n12 6 10\n13 1 1","output":"13"}],"interactive":false,"memoryLimit":1024,"timeLimit":3000,"srcPath":"c:\\Users\\LCYing\\code\\lg\\1156\\1.cpp","group":"local","local":true}
