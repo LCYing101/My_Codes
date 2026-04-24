@@ -14,7 +14,6 @@ typedef pair<int, int> P;
 #define int long long
 ///////////////////////
 const int maxn = 1e6 + 5;
-int h[maxn], cnt;
 /* 定义全局变量 */
 void swap(int *a, int *b) //
 {
@@ -22,7 +21,9 @@ void swap(int *a, int *b) //
     *a = *b;
     *b = temp;
 }
-void up(int k)
+//private: 
+int h[maxn], h_cnt;
+void heap_up(int k)
 {
     while (k > 1)
     {
@@ -36,12 +37,12 @@ void up(int k)
             break;
     }
 }
-void down(int k)
+void heap_down(int k)
 {
-    while (k * 2 <= cnt)
+    while (k * 2 <= h_cnt)
     {
         int t = k * 2;
-        if (t + 1 <= cnt && h[t + 1] < h[t])
+        if (t + 1 <= h_cnt && h[t + 1] < h[t])
             t++; // 左子变成右子
         if (h[t] >= h[k])
             break; // 无需下滤了
@@ -49,17 +50,17 @@ void down(int k)
         k = t;
     }
 }
-void push(int data) // 进函数构造的
+// public: 
+void heap_push(int data) // 进函数构造的
 {
-    h[++cnt] = data; //
-    up(cnt);
+    h[++h_cnt] = data;
+    heap_up(h_cnt);
 }
-int pop() // pop + get_top (( 单独get_top直接h[1]
+int heap_top(){return h[1];}
+void heap_pop() // pop
 {
-    int _min = h[1];
-    h[1] = h[cnt--];
-    down(1);
-    return _min;
+    h[1] = h[h_cnt--];
+    heap_down(1);
 }
 void solve()
 {
@@ -72,7 +73,7 @@ void solve()
         if (op == 1)
         {
             cin >> tmp;
-            push(tmp);
+            heap_push(tmp);
         }
         else if (op == 2)
         {
@@ -80,7 +81,7 @@ void solve()
         }
         else
         {
-            pop();
+            heap_pop();
         }
     }
 }

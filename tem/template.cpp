@@ -7,10 +7,8 @@ using P = pair<ll,ll>;
 #define VI vector<ll>
 #define VVI vector<vector<ll>>
 #define VVP vector<vector<P>>
-#define mkp(u,v) make_pair(u,v) z
+#define mkp(u,v) make_pair(u,v)
 #define endl '\n'
-#define min(a, b) ((a) < (b) ? (a) : (b))
-#define max(a, b) ((a) > (b) ? (a) : (b))
 #define mid(l, r) ((l + r) >> 1)
 #define rof(i,s,t) for(int i=s;i>=t;i--)
 #define F(n) for (int i = 1; i <= n; ++i)
