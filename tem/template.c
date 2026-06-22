@@ -15,6 +15,7 @@
 #define rof(i, s, t) for (int i = s; i >= t; i--)
 #define F3(i, s, t) for (int i = s; i <= t; i++)
 #define endl putchar('\n')
+#define midl putchar(' ')
 typedef long long ll;
 typedef unsigned int u;
 typedef unsigned long long ull;

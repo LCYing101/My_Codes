@@ -1,0 +1,59 @@
+// ========== 主题色配置 ==========
+// 定义不同主题的色值
+const themeColors = {// 背景色
+    green: '#00A185',  // 绿色主题（默认）
+    red: '#8F1C23',    // 红色主题
+    blue: '#2D5BA8',    // 蓝色主题
+    gray:'#35445E',//灰色主题 
+    purplered:'#852A7C', //紫红色主题
+    purple:'#5A0E8F'//清华紫
+};
+const themefonts = {// 选中颜色
+    green: '#005A5C',  // 绿色主题（默认）
+    red: '#D12A33',    // 红色主题
+    blue: '#3C7AE0',    // 蓝色主题
+    gray:'#6078A1',//灰色主题
+    purplered:'#BA52B0', //紫红色主题
+    purple:'#7C1DBA'//清华紫
+};
+
+//当前先用字符区分，之后可灵活用其他标识区分
+// 根据URL动态设置主题色
+function setThemeByUrl(urltype) {
+    //var urltype = window.location.href;//临时标识
+    let themeColor = themeColors.gray; // 默认绿色
+    let themefont = themefonts.gray; // 默认绿色
+
+    // 根据URL包含的关键词切换主题色
+    if (urltype.indexOf('green') !== -1) {// 标识可以自定义
+        themeColor = themeColors.green;
+        themefont = themefonts.green;
+    } else if (urltype.indexOf('red') !== -1) {
+        themeColor = themeColors.red;
+        themefont = themefonts.red;
+    } else if (urltype.indexOf('blue') !== -1) {
+        themeColor = themeColors.blue;
+        themefont = themefonts.blue;
+    }
+    else if (urltype.indexOf('gray') !== -1) {
+        themeColor = themeColors.gray;
+        themefont = themefonts.gray;
+    }
+    else if (urltype.indexOf('purplered') !== -1) {
+        themeColor = themeColors.purplered;
+        themefont = themefonts.purplered;
+    }
+    else if (urltype.indexOf('purple') !== -1) {
+        themeColor = themeColors.purple;
+        themefont = themefonts.purple;
+    }
+
+
+    // 将主题色设置为CSS变量，作用于整个文档
+    document.documentElement.style.setProperty('--theme-color', themeColor);
+    document.documentElement.style.setProperty('--theme-font', themefont);
+    // 使用方法背景色：key:var(--theme-color, #00A185);  // 选中色ket:var(--theme-font, #00A185);
+}
+
+
+//setThemeByUrl();

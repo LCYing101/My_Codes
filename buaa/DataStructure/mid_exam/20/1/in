@@ -1,0 +1,1 @@
+array_sum[i] = array_a[i] +array_a[j]+ _next2[ j ]*getArea( x, y , z) - 100*i;

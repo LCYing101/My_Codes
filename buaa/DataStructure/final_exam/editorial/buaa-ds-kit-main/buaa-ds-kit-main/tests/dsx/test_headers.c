@@ -1,0 +1,17 @@
+#include "../../include/dsx/avl.h"
+#include "../../include/dsx/bst.h"
+#include "../../include/dsx/common.h"
+#include "../../include/dsx/expr.h"
+#include "../../include/dsx/graph.h"
+#include "../../include/dsx/hashmap.h"
+#include "../../include/dsx/huffman.h"
+#include "../../include/dsx/list.h"
+#include "../../include/dsx/pqueue.h"
+#include "../../include/dsx/queue.h"
+#include "../../include/dsx/sort.h"
+#include "../../include/dsx/stack.h"
+#include "../../include/dsx/strutils.h"
+#include "../../include/dsx/trie.h"
+#include "../../include/dsx/vector.h"
+
+int main(void) { return 0; }

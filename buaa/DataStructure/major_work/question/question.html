@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一种面向智能问答的简单检索算法</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --bg: #f6f8fb;
+            --paper: #ffffff;
+            --text: #1f2937;
+            --muted: #4b5563;
+            --line: #dbe2ea;
+            --accent: #2563eb;
+            --code-bg: #f1f5f9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        main {
+            width: min(980px, calc(100% - 32px));
+            margin: 32px auto;
+            padding: 36px 42px;
+            background: var(--paper);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+        }
+
+        h1 {
+            margin: 0 0 10px;
+            font-size: 30px;
+            line-height: 1.3;
+        }
+
+        h2 {
+            margin: 34px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--line);
+            color: var(--accent);
+            font-size: 21px;
+        }
+
+        h3 {
+            margin: 22px 0 8px;
+            font-size: 18px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        ul,
+        ol {
+            margin: 8px 0 8px 1.5em;
+            padding: 0;
+        }
+
+        li {
+            margin: 6px 0;
+        }
+
+        code {
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--code-bg);
+            font-family: Consolas, Monaco, "Courier New", monospace;
+        }
+
+        pre {
+            overflow-x: auto;
+            margin: 10px 0 18px;
+            padding: 14px 16px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--code-bg);
+            line-height: 1.55;
+            white-space: pre-wrap;
+        }
+
+        .lead {
+            color: var(--muted);
+        }
+
+        .note {
+            margin: 14px 0;
+            padding: 12px 14px;
+            border-left: 4px solid var(--accent);
+            background: #eef5ff;
+        }
+
+        .formula {
+            display: block;
+            margin: 8px 0;
+            padding: 10px 12px;
+            border-radius: 6px;
+            background: var(--code-bg);
+            font-family: Consolas, Monaco, "Courier New", monospace;
+        }
+
+        @media (max-width: 640px) {
+            main {
+                width: calc(100% - 18px);
+                margin: 12px auto;
+                padding: 22px 18px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>一种面向智能问答的简单检索算法</h1>
+    <p class="lead">请实现一个基于向量相似度的语句检索程序。程序从 <code>document.txt</code> 读取语料，从 <code>stopList.txt</code> 读取停用词，根据标准输入给出的查询语句、语义权重和返回数量，输出与查询最相关的 Top-K 条语句。</p>
+
+    <h2>问题描述</h2>
+    <p>智能问答系统通常需要先从语料中检索与用户问题相关的文本，再交由后续模型生成答案。本题要求实现一个小规模检索算法：先把文档切分为语句，对每条语句和查询语句进行预处理与向量化，再用语义相似度和结构相似度的加权结果排序，输出最相关的语句。</p>
+
+    <h2>处理规则</h2>
+    <h3>1. 文档预处理</h3>
+    <p>将 <code>document.txt</code> 按以下规则处理为语句集合：</p>
+    <ul>
+        <li><strong>分句：</strong>以英文句号 <code>.</code>、问号 <code>?</code>、感叹号 <code>!</code> 或换行符 <code>\n</code> 为分隔符。分隔符属于该语句的一部分，输出原文语句时也应保留。</li>
+        <li><strong>分词：</strong>对每条语句按空白符和标点符号分割单词。空白符使用 <code>isspace()</code> 判断，标点符号使用 <code>ispunct()</code> 判断。</li>
+        <li><strong>单引号：</strong>单引号 <code>'</code> 虽然会被 <code>ispunct()</code> 判为标点，但本题中不作为分词分隔符。例如 <code>don't</code> 应保留为一个完整单词。</li>
+        <li><strong>统一大小写：</strong>所有单词转换为小写后再参与后续统计。</li>
+        <li><strong>去除停用词：</strong>过滤掉 <code>stopList.txt</code> 中出现的单词。该文件每行一个停用词，并按字典序升序排列。</li>
+    </ul>
+    <p>经过上述处理后保留下来的单词称为有效单词。</p>
+
+    <h3>2. 语义子向量</h3>
+    <p>遍历语料库中所有语句的有效单词，按单词在文档中首次出现的顺序建立全局词典。每个不重复单词分配一个从 <code>0</code> 开始的编号。</p>
+    <p>每条语句的语义子向量使用词频 TF 表示，向量长度为全局词典大小 <code>N_dict</code>。第 <code>i</code> 维的值为编号为 <code>i</code> 的单词在当前语句中出现的次数。</p>
+    <div class="note">查询语句使用文档语料建立出的同一个全局词典，不需要把查询中新增的单词加入词典。</div>
+
+    <h3>3. 结构子向量</h3>
+    <p>每条语句还需要计算一个 7 维结构子向量，用于描述语句的形态和统计特征。结构特征基于原始分句和有效单词共同计算：</p>
+    <ol>
+        <li><strong>平均单词长度：</strong>有效单词字符数的平均值。</li>
+        <li><strong>单词长度方差：</strong>有效单词长度的总体方差。若有效单词长度为 <code>l1, l2, ..., ln</code>，平均长度为 <code>avg</code>，则方差为：</li>
+    </ol>
+    <span class="formula">variance = (sum(li * li) / n) - avg * avg</span>
+    <ol start="3">
+        <li><strong>句长：</strong>有效单词总数。</li>
+        <li><strong>平均元音比例：</strong>对每个有效单词，计算元音字母 <code>a/e/i/o/u</code> 数量占该单词长度的比例，再对所有有效单词取平均值。</li>
+        <li><strong>标点符号密度：</strong>原始语句中标点符号数量与有效总字符数之比，标点符号用 <code>ispunct()</code> 判断。</li>
+        <li><strong>大写字母密度：</strong>原始语句中大写字母数量与有效总字符数之比。</li>
+        <li><strong>数字字符密度：</strong>原始语句中数字字符数量与有效总字符数之比。</li>
+    </ol>
+    <p>其中，有效总字符数指原始语句中除空白符以外的字符数。</p>
+
+    <h3>4. 向量归一化</h3>
+    <p>在计算相似度前，需要分别归一化语义子向量和结构子向量。</p>
+    <ul>
+        <li><strong>语义子向量：</strong>使用 L2 归一化。若向量为 <code>x</code>，其 L2 范数为 <code>sqrt(sum(xi * xi))</code>，归一化后第 <code>i</code> 维为 <code>xi / norm</code>。</li>
+        <li><strong>结构子向量：</strong>使用 Min-Max 归一化，将同一条语句的 7 个结构特征缩放到 <code>[0, 1]</code> 区间：</li>
+    </ul>
+    <span class="formula">x'i = (xi - min(x)) / (max(x) - min(x))</span>
+    <p>如果待归一化向量为零向量，或 Min-Max 归一化时最大值等于最小值，则对应归一化结果按零向量处理。</p>
+
+    <h2>相似性匹配</h2>
+    <p>对查询语句执行与文档语句相同的预处理、语义向量化和结构特征计算，然后分别计算查询与每条文档语句的语义相似度和结构相似度。</p>
+    <p>语义相似度和结构相似度均采用余弦相似度：</p>
+    <span class="formula">cosine(q, s) = dot(q, s) / (||q|| * ||s||)</span>
+    <p>由于前一步已经对各子向量归一化，计算时可直接使用归一化向量的点积。</p>
+    <p>最终混合相似度为：</p>
+    <span class="formula">S_hybrid = alpha * S_semantic + (1 - alpha) * S_structure</span>
+    <p>其中 <code>alpha</code> 是标准输入给出的语义相似度权重，取值范围为 <code>[0, 1]</code>。</p>
+    <p>按照混合相似度从高到低输出前 <code>K</code> 条语句；若相似度相同，按语句在文档中的出现顺序排序。</p>
+
+    <h2>输入形式</h2>
+    <p>标准输入共三行：</p>
+    <pre>第一行：查询语句 query
+第二行：语义相似度权重 alpha
+第三行：需要返回的语句数量 K</pre>
+    <p>检索语料从当前目录下的 <code>document.txt</code> 读入，停用词从当前目录下的 <code>stopList.txt</code> 读入。</p>
+
+    <h2>输出形式</h2>
+    <p>输出共 <code>K</code> 行，每行一个原始语句，按检索结果顺序依次输出。</p>
+
+    <h2>样例</h2>
+    <h3>document.txt 内容</h3>
+    <pre>Code generation models can translate natural language to source code. These models are often based on large language models like GPT. Evaluating the robustness of code generation is important for reliability. Robustness refers to the ability to handle small changes in input. Perturbations can be applied to the input prompts to test robustness. Common perturbations include typos, paraphrasing, and changes in formatting. The pass@k metric measures the success rate of generated code. Another metric is the robustness pass@k which considers worst-case performance. Fine-tuning with augmented data can improve model robustness. Future work should focus on better evaluation benchmarks.</pre>
+
+    <h3>样例输入</h3>
+    <pre>How can we evaluate or test the robustness of code generation models?
+0.6
+3</pre>
+
+    <h3>样例输出</h3>
+    <pre>Evaluating the robustness of code generation is important for reliability.
+Code generation models can translate natural language to source code.
+Perturbations can be applied to the input prompts to test robustness.</pre>
+
+    <h3>样例说明</h3>
+    <p>程序对 <code>document.txt</code> 中的语句和查询语句进行同样的预处理与向量化，计算混合相似度后，输出得分最高的 3 条语句。</p>
+
+    <h2>提交要求</h2>
+    <p>使用 C 语言实现，提交源文件名为 <code>retriever.c</code>。数据规模较小，按照题目规则正确实现即可。</p>
+</main>
+</body>
+</html>

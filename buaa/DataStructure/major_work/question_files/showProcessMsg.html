@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!-- saved from url=(0097)https://judge.buaa.edu.cn/assignment/longtimerun.jsp?assignID=2172&problemID=29101&doSubmit=false -->
+<html lang="zh-CN"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">    
+    
+    <meta http-equiv="Expires" content="0"> 
+    <meta http-equiv="Cache-Control" content="no-cache"> 
+    <meta http-equiv="Pragma" content="no-cache"> 
+    <link rel="shortcut icon" href="https://judge.buaa.edu.cn/images/cgicon.png">
+
+    <title></title>
+    
+    <!-- Bootstrap core CSS -->
+    <link href="./bootstrap.min.css" rel="stylesheet">
+   
+    <link href="./all.css" rel="stylesheet">
+    
+    <link href="./cg_sv2.css" rel="stylesheet">
+    
+    <script src="./jquery-3.5.1.min.js.下载"></script>
+    
+    <script src="./bootstrap.bundle.min.js.下载"></script>
+
+  </head>
+
+<body marginwidth="0" marginheight="0">
+      
+ <script src="./ajax.js.下载" type="text/javascript"></script>
+<script language="JavaScript" type="text/javascript">
+    function cb(retJson) {
+       //console.log(retJson);
+       var html = "";
+       $("#morediv").html(html);
+       
+        parent.document.getElementById("cgSubmitBtn").disabled=false;
+        parent.document.getElementById("cgSubmitBtn").innerHTML="提 交"; 
+        
+        var cgfile = parent.document.getElementById("CGFILE");
+        if (cgfile) {
+            parent.document.getElementById("CGFILE").value = "";
+        }
+  
+        
+    }
+   
+    $(document).ready(function(){
+
+        ajaxGetURL("result", "/assignment/longtimerunJSON.jsp?assignID=2172&problemID=29101", cb);
+    });
+    
+</script>
+<div class="container-fluid">
+<table width="100%" border="0" align="center" cellpadding="0" cellspacing="0">
+
+ <tbody><tr> 
+ <td height="100%">
+    
+        <a href="https://judge.buaa.edu.cn/downloadFile?filename=UwH5xYEvkecQNSGjy7dFbSm2HAYrWowR2CNeEA6GaU-rtLXg2CNlfbcisP6XJuf9CLloPu2mxQBZZ5HmNoy7k4oeuhyrmXEqh-G4ib2N0gc30VKO12j77w">下载源文件</a>
+        <hr>
+        
+    
+     <div id="result"><p>最后一次提交时间: 2026-05-20 00:11:11</p><br>共有测试数据:1<br>平均占用内存:17.305K&nbsp;&nbsp;&nbsp;&nbsp;平均CPU时间:0.01339S&nbsp;&nbsp;&nbsp;&nbsp;平均墙钟时间:0.01355S<br><br><table border="0" cellpadding="0" cellspacing="0" width="400"><tbody><tr><td><b>测试数据</b></td><td><b>评判结果</b></td></tr><tr><td>测试数据1</td><td>完全正确</td></tr></tbody></table></div>
+ 	
+ </td>
+ </tr>
+
+ <tr>
+     <td align="center">
+         <div id="morediv"></div>
+         <br>         
+     </td>
+ </tr>
+
+</tbody></table>
+</div>
+
+</body></html>
